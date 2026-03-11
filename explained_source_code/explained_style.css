@@ -1,0 +1,805 @@
+/* ═══════════════════════════════════════════════════════════════
+   style.css  —  Ask Gemini · GDG Workshop
+   ───────────────────────────────────────────────────────────────
+   HOW CSS WORKS (quick primer):
+   A CSS rule looks like this:
+       selector { property: value; }
+   - selector  → WHICH HTML element(s) to style (e.g. body, .card, #btn)
+   - property  → WHAT to change (e.g. color, font-size, background)
+   - value     → WHAT to set it to (e.g. red, 16px, #ffffff)
+
+   SELECTORS quick reference:
+   - body       → targets the <body> element directly (tag name)
+   - .glass-card → targets anything with class="glass-card" (dot = class)
+   - #ask-btn   → targets the ONE element with id="ask-btn" (hash = id)
+   - .orb.orb-1 → targets elements that have BOTH classes "orb" AND "orb-1"
+═══════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────
+   CSS CUSTOM PROPERTIES (Variables)
+   ─────────────────────────────────────────────────────────────
+   :root targets the very top of the HTML document (like a global scope).
+   We define variables here with --name: value;
+   Then use them anywhere with var(--name).
+   This means if Google ever changes their blue, you update ONE line here
+   and it updates every element that uses --g-blue throughout the file.
+───────────────────────────────────────────────────────────── */
+:root {
+  /* Google's official brand colors */
+  --g-blue: #4285f4; /* Google Blue   — used for primary actions, focus states */
+  --g-red: #ea4335; /* Google Red    — used for error states and accents       */
+  --g-yellow: #fbbc04; /* Google Yellow — used for accents and the gem icon       */
+  --g-green: #34a853; /* Google Green  — used for accents and the gem icon       */
+}
+
+/* ─────────────────────────────────────────────────────────────
+       UNIVERSAL RESET
+       ─────────────────────────────────────────────────────────────
+       * means "select EVERY element on the page".
+       ::before and ::after are "pseudo-elements" — fake elements CSS
+       can create and style without any extra HTML tags.
+    
+       Browsers apply their own default spacing (margin and padding)
+       to elements. This reset wipes all of that to zero so we start
+       from a clean, predictable baseline — no surprise gaps.
+    
+       box-sizing: border-box → changes how width/height is calculated.
+       Default: width = content only (padding and border ADD to the total).
+       border-box: width = content + padding + border (much more intuitive).
+       Example: a div with width:200px and padding:20px stays at 200px total.
+    ───────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box; /* include padding and border in element's total width/height */
+  margin: 0; /* remove all default outer spacing */
+  padding: 0; /* remove all default inner spacing */
+}
+
+/* ─────────────────────────────────────────────────────────────
+       BODY — the entire page canvas
+    ───────────────────────────────────────────────────────────── */
+body {
+  min-height: 100vh;
+  /* vh = viewport height. 100vh = 100% of the visible screen height.
+         min-height means the body is AT LEAST this tall (grows if content is taller). */
+
+  font-family: "Google Sans", "Segoe UI", sans-serif;
+  /* Font stack: try 'Google Sans' first (loaded from Google Fonts).
+         If unavailable, fall back to 'Segoe UI' (built into Windows).
+         If that's unavailable, use any generic sans-serif the OS provides. */
+
+  background: #0a0f1e;
+  /* Deep dark navy background — the canvas behind the animated orbs.
+         Hex colors: #RRGGBB (red, green, blue in hexadecimal 00–FF).
+         Low values = dark. #0a0f1e is a very dark blue-black. */
+
+  overflow-x: hidden;
+  /* Prevents a horizontal scrollbar from appearing if the animated orbs
+         drift slightly outside the page on smaller screens. */
+
+  display: flex;
+  /* Flexbox layout — a modern CSS tool for aligning and distributing space.
+         Makes it easy to center content both horizontally and vertically. */
+
+  flex-direction: column;
+  /* Stack flex children top-to-bottom (the default is left-to-right). */
+
+  align-items: center;
+  /* Center children horizontally along the cross axis (since flex-direction
+         is column, the cross axis is horizontal). */
+
+  justify-content: center;
+  /* Center children vertically along the main axis (column = vertical). */
+
+  padding: 24px 16px 48px;
+  /* Inner breathing room so content doesn't touch the screen edges.
+         Shorthand: top(24px) right(16px) bottom(48px) left(16px).
+         Note: left uses the same value as right when 3 values are given. */
+}
+
+/* ─────────────────────────────────────────────────────────────
+       BACKGROUND MESH CONTAINER
+       The fixed layer that holds the four colored orbs.
+    ───────────────────────────────────────────────────────────── */
+.bg-mesh {
+  position: fixed;
+  /* fixed → stays in place even when the user scrolls.
+         Useful for background effects that should always cover the whole screen. */
+
+  inset: 0;
+  /* Shorthand for: top:0; right:0; bottom:0; left:0.
+         Stretches this element to cover the entire viewport. */
+
+  z-index: 0;
+  /* z-index controls stacking order (like layers in Photoshop).
+         0 = behind everything else (the wrapper has z-index:1 to sit on top). */
+
+  pointer-events: none;
+  /* Disables mouse interaction on this element and its children.
+         Prevents the orbs from accidentally blocking clicks on the card. */
+
+  overflow: hidden;
+  /* Clips any part of the orbs that drift outside the screen boundary.
+         Without this, orbs near the edges would create scrollbars. */
+}
+
+/* ─────────────────────────────────────────────────────────────
+       ORBS — the blurred color blobs in the background
+    ───────────────────────────────────────────────────────────── */
+.orb {
+  /* Shared styles for ALL four orbs */
+  position: absolute;
+  /* absolute → positioned relative to its nearest positioned parent (.bg-mesh).
+         This lets us place each orb precisely with top/bottom/left/right. */
+
+  border-radius: 50%;
+  /* 50% on a square element makes a perfect circle. */
+
+  filter: blur(90px);
+  /* Blurs the orb by 90px, creating a soft glowing cloud effect.
+         Higher value = more blurry and spread out. */
+
+  opacity: 0.35;
+  /* 35% visible — subtle enough not to overwhelm the card on top,
+         but enough to be seen and create the colorful atmosphere. */
+
+  animation: drift 18s ease-in-out infinite alternate;
+  /* animation: name duration timing-function iteration-count direction
+         - drift         → the @keyframes animation defined below
+         - 18s           → each cycle takes 18 seconds (very slow, calm movement)
+         - ease-in-out   → starts slow, speeds up in the middle, slows at the end
+         - infinite      → loops forever
+         - alternate     → plays forward, then backward, then forward (ping-pong) */
+}
+
+/* Individual orb positions, sizes, and colors */
+.orb-1 {
+  width: 520px;
+  height: 520px; /* large blue orb */
+  background: var(--g-blue); /* uses the CSS variable we defined in :root */
+  top: -180px; /* starts mostly off the top edge */
+  left: -120px; /* starts mostly off the left edge */
+  animation-delay: 0s; /* starts animating immediately */
+}
+
+.orb-2 {
+  width: 400px;
+  height: 400px;
+  background: var(--g-red);
+  bottom: -100px; /* anchored near the bottom-right */
+  right: -80px;
+  animation-delay: -6s;
+  /* Negative delay = starts mid-animation, so orbs don't all move in sync.
+         This makes the motion feel organic and random. */
+}
+
+.orb-3 {
+  width: 340px;
+  height: 340px;
+  background: var(--g-green);
+  bottom: 60px;
+  left: 5%; /* 5% of the viewport width from the left */
+  animation-delay: -11s;
+}
+
+.orb-4 {
+  width: 300px;
+  height: 300px;
+  background: var(--g-yellow);
+  top: 30%; /* 30% down from the top of the page */
+  right: 5%;
+  animation-delay: -4s;
+}
+
+/* The "drift" animation — defines the movement path of each orb */
+@keyframes drift {
+  /* @keyframes defines an animation sequence.
+         "drift" is the name — matches what we wrote in animation: drift above.
+         0% = start state, 50% = midpoint, 100% = end state. */
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  /* Start: no movement, normal size */
+
+  50% {
+    transform: translate(40px, 30px) scale(1.08);
+  }
+  /* Midpoint: shifted 40px right, 30px down, and 8% bigger */
+
+  100% {
+    transform: translate(-20px, 50px) scale(0.96);
+  }
+  /* End: shifted 20px left, 50px down, slightly smaller */
+  /* Because animation-direction is "alternate", it then plays this in reverse */
+}
+
+/* ─────────────────────────────────────────────────────────────
+       WRAPPER — the centered column that holds all visible content
+    ───────────────────────────────────────────────────────────── */
+.wrapper {
+  position: relative;
+  /* relative → allows z-index to work on this element.
+         Without position:relative/absolute/fixed, z-index is ignored. */
+
+  z-index: 1;
+  /* Sits above the background mesh (which has z-index:0). */
+
+  width: 100%;
+  /* Take up the full width of the parent (body). */
+
+  max-width: 580px;
+  /* But never grow wider than 580px.
+         On a wide monitor the wrapper stays narrow and centered.
+         On a phone it uses the full screen width (up to 580px). */
+
+  display: flex;
+  flex-direction: column; /* stack children (chip, hero, card) top-to-bottom */
+  align-items: center; /* center each child horizontally */
+  gap: 28px;
+  /* gap adds space BETWEEN flex children (like margin but cleaner).
+         28px between the chip, hero, and card. */
+
+  animation: pageIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* Plays the "pageIn" animation when the page first loads.
+         cubic-bezier(0.22,1,0.36,1) is a custom easing curve that produces
+         a fast-then-settle "spring" feel.
+         "both" = applies the animation's start state before it begins AND
+         keeps the end state after it finishes. */
+}
+
+/* Page load animation: slides up from below and fades in */
+@keyframes pageIn {
+  from {
+    opacity: 0; /* starts invisible */
+    transform: translateY(28px); /* starts 28px lower than final position */
+  }
+  to {
+    opacity: 1; /* ends fully visible */
+    transform: translateY(0); /* ends in the normal position */
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+       GDG CHIP — the pill badge at the top
+    ───────────────────────────────────────────────────────────── */
+.gdg-chip {
+  display: flex; /* lay out letters and text side by side */
+  align-items: center; /* vertically center the letters and text */
+  gap: 10px; /* space between the letter group and the text */
+
+  background: rgba(255, 255, 255, 0.06);
+  /* rgba(red, green, blue, alpha) — white at 6% opacity.
+         This gives the chip a barely-there frosted white tint. */
+
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  /* Blurs whatever is BEHIND this element through it — the "frosted glass" effect.
+         -webkit- prefix is needed for Safari support. */
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  /* A very subtle white border (12% opacity) to define the chip's edge. */
+
+  border-radius: 100px;
+  /* A very large radius turns a rectangle into a "pill" shape.
+         Any value >= half the element's height achieves this. */
+
+  padding: 8px 18px 8px 10px;
+  /* top:8px  right:18px  bottom:8px  left:10px
+         More padding on the right so text doesn't feel cramped next to the edge. */
+}
+
+.gdg-letters {
+  display: flex; /* puts G, D, G letters side by side */
+  gap: 1px; /* tiny gap between letters */
+  font-weight: 700; /* bold */
+  font-size: 0.9rem; /* rem = relative to root font size (usually 16px). 0.9rem ≈ 14.4px */
+  letter-spacing: 0.02em; /* slightly spread out letters. em = relative to current font-size */
+}
+
+/* Color each GDG letter individually using :nth-child() */
+.gdg-letters span:nth-child(1) {
+  color: var(--g-blue);
+} /* G */
+.gdg-letters span:nth-child(2) {
+  color: var(--g-red);
+} /* D */
+.gdg-letters span:nth-child(3) {
+  color: var(--g-yellow);
+} /* G */
+/* :nth-child(4) is the &nbsp; space — we don't need to color it */
+
+.gdg-chip-text {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.65); /* white at 65% opacity — slightly muted */
+  font-weight: 500; /* medium weight (between normal 400 and bold 700) */
+  letter-spacing: 0.02em;
+}
+
+/* ─────────────────────────────────────────────────────────────
+       HERO — the icon + title + subtitle area
+    ───────────────────────────────────────────────────────────── */
+.hero {
+  text-align: center; /* center all text inside */
+  display: flex;
+  flex-direction: column; /* stack gem icon, h1, and p vertically */
+  align-items: center; /* center each child horizontally */
+  gap: 10px; /* 10px between the gem, title, and subtitle */
+}
+
+.hero-gem {
+  margin-bottom: 4px; /* a little extra space below the gem before the title */
+
+  filter: drop-shadow(0 0 24px rgba(66, 133, 244, 0.5));
+  /* drop-shadow adds a glow effect AROUND the shape of the SVG.
+         (box-shadow only works on rectangles; drop-shadow follows the actual shape)
+         0px horizontal, 0px vertical, 24px blur, Google Blue at 50% opacity. */
+
+  animation: gemPulse 4s ease-in-out infinite;
+  /* Plays the gemPulse animation every 4 seconds, forever. */
+}
+
+/* The gem icon glow pulses between dim and bright */
+@keyframes gemPulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 20px rgba(66, 133, 244, 0.45));
+  } /* dim glow */
+  50% {
+    filter: drop-shadow(0 0 40px rgba(66, 133, 244, 0.75));
+  } /* bright glow */
+}
+
+.hero h1 {
+  font-family: "Google Sans Display", "Google Sans", sans-serif;
+  /* 'Google Sans Display' is the larger/display-weight variant of Google Sans.
+         Falls back to regular 'Google Sans' if Display isn't available. */
+
+  font-size: clamp(2.4rem, 8vw, 3.2rem);
+  /* clamp(min, preferred, max) — responsive font sizing without media queries.
+         - On a tiny phone:  uses 2.4rem (the minimum)
+         - On a normal screen: uses 8vw (8% of viewport width — scales with screen)
+         - On a large monitor: uses 3.2rem (the maximum, so it doesn't get too huge) */
+
+  font-weight: 700; /* bold */
+  color: #fff; /* pure white */
+  letter-spacing: -0.03em; /* tighten the spacing between letters for big display text */
+  line-height: 1.05; /* line height as a multiplier. 1.05 = very tight, good for large titles */
+}
+
+/* The word "Gemini" gets a rainbow gradient applied as its text color */
+.hero h1 .gradient-word {
+  background: linear-gradient(
+    90deg,
+    /* 90deg = left to right */ var(--g-blue) 0%,
+    /* starts blue */ #7c6df0 30%,
+    /* transitions through purple */ var(--g-red) 55%,
+    /* then red */ var(--g-yellow) 78%,
+    /* then yellow */ var(--g-green) 100% /* ends green */
+  );
+  -webkit-background-clip: text; /* clip the background to the text shape (Safari) */
+  -webkit-text-fill-color: transparent; /* make the text itself transparent so bg shows (Safari) */
+  background-clip: text; /* standard version of the clip */
+  /* How this trick works:
+         1. Apply a gradient as the background of the element.
+         2. Clip that background to only show INSIDE the text characters.
+         3. Make the text color transparent so the gradient background shows through.
+         Result: text that looks like it's painted with the gradient. */
+}
+
+.hero p {
+  font-size: 0.97rem;
+  color: rgba(
+    255,
+    255,
+    255,
+    0.55
+  ); /* white at 55% opacity — soft, muted subtitle */
+  max-width: 380px; /* prevents the subtitle from getting too wide */
+  line-height: 1.65; /* generous line spacing for readability */
+  font-weight: 400; /* regular (not bold) */
+}
+
+/* ─────────────────────────────────────────────────────────────
+       GLASS CARD — the frosted panel containing all interactive elements
+    ───────────────────────────────────────────────────────────── */
+.glass-card {
+  width: 100%; /* fill the wrapper's width */
+
+  background: rgba(255, 255, 255, 0.07);
+  /* White at 7% opacity — barely-there tint that creates the "frosted" look. */
+
+  backdrop-filter: blur(40px) saturate(1.8);
+  -webkit-backdrop-filter: blur(40px) saturate(1.8);
+  /* Blurs the colorful orbs behind the card through the card's surface.
+         saturate(1.8) also boosts the color saturation of what's behind the card,
+         making the colors more vivid as they bleed through the glass.
+         This is the core of the "liquid glass" aesthetic. */
+
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  /* Very subtle white border — defines the card edge against the dark background. */
+
+  border-radius: 24px;
+  /* Rounded corners. The larger the value, the rounder the corners. */
+
+  padding: 32px;
+  /* 32px of space inside the card on all four sides. */
+
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    /* deep shadow below the card */ inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    /* bright inner line at the top edge */ inset 0 -1px 0 rgba(0, 0, 0, 0.15); /* dark inner line at the bottom edge */
+  /* Multiple shadows separated by commas.
+         "inset" means the shadow is drawn INSIDE the element (not outside).
+         The top inset highlight + bottom inset shadow give the card thickness/depth. */
+
+  display: flex;
+  flex-direction: column; /* stack label, textarea, hint, button, response vertically */
+  gap: 16px; /* 16px between each child element */
+}
+
+/* A decorative shimmer line that appears at the very top of the card */
+.glass-card::before {
+  content: "";
+  /* ::before creates a fake element BEFORE the card's actual content.
+         content must be set (even to empty string '') for it to appear. */
+
+  display: block;
+  height: 1px; /* just a thin line */
+
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    /* fades in from nothing on the left  */ rgba(255, 255, 255, 0.35) 30%,
+    rgba(255, 255, 255, 0.5) 50%,
+    /* brightest in the center            */ rgba(255, 255, 255, 0.35) 70%,
+    transparent 100% /* fades out to nothing on the right  */
+  );
+  /* This creates a "glint" line — like light catching the edge of glass. */
+
+  border-radius: 24px 24px 0 0;
+  /* Round only the top-left and top-right corners to match the card. */
+
+  margin: -32px -32px 0;
+  /* Negative margins pull the shimmer outside the card's padding:
+         -32px top pulls it flush to the card's top border.
+         -32px left/right makes it span the full card width. */
+}
+
+/* ─────────────────────────────────────────────────────────────
+       FIELD LABEL — the "YOUR QUESTION" text above the textarea
+    ───────────────────────────────────────────────────────────── */
+.field-label {
+  font-size: 0.75rem; /* small */
+  font-weight: 700; /* bold */
+  letter-spacing: 0.1em; /* spread the letters out — common for uppercase labels */
+  text-transform: uppercase; /* forces all text to CAPS regardless of HTML casing */
+  color: rgba(255, 255, 255, 0.45); /* white at 45% — muted but readable */
+}
+
+/* ─────────────────────────────────────────────────────────────
+       TEXTAREA — the multi-line text input box
+    ───────────────────────────────────────────────────────────── */
+textarea {
+  width: 100%; /* fill the full width of the card */
+  min-height: 120px; /* at least 120px tall; user can drag taller with resize */
+  resize: vertical; /* only allow resizing up/down, not left/right */
+
+  background: rgba(255, 255, 255, 0.05); /* very faint white fill */
+
+  border: 1px solid rgba(255, 255, 255, 0.1); /* subtle white border */
+  border-radius: 14px; /* rounded corners */
+
+  padding: 16px 18px; /* 16px top/bottom, 18px left/right breathing room */
+
+  font-family: "Google Sans", sans-serif;
+  /* Explicitly set the font — textareas don't inherit font-family by default. */
+
+  font-size: 0.97rem;
+  font-weight: 400; /* regular weight */
+  color: rgba(255, 255, 255, 0.92); /* near-white text */
+  outline: none;
+  /* Removes the browser's default blue focus ring — we replace it with our own below. */
+
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+  /* Smoothly animates these three properties over 0.2 seconds
+         whenever they change (e.g., when the user clicks into the textarea). */
+
+  line-height: 1.65; /* comfortable reading line spacing */
+  caret-color: var(--g-blue);
+  /* Sets the color of the blinking text cursor to Google Blue.
+         A small detail, but it ties the input to the Google color palette. */
+}
+
+textarea::placeholder {
+  color: rgba(255, 255, 255, 0.25); /* the placeholder hint text is dim white */
+}
+
+/* Styles applied WHILE the user has clicked into the textarea */
+textarea:focus {
+  border-color: rgba(66, 133, 244, 0.7); /* Google Blue border on focus */
+  background: rgba(66, 133, 244, 0.06); /* very subtle blue tint on focus */
+  box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.15); /* a soft blue "glow ring" around it */
+}
+
+/* ─────────────────────────────────────────────────────────────
+       KEYBOARD HINT — the "Ctrl+Enter to submit" line
+    ───────────────────────────────────────────────────────────── */
+.hint {
+  font-size: 0.75rem;
+  color: rgba(
+    255,
+    255,
+    255,
+    0.28
+  ); /* very dim white — it's just a helper, not important */
+  font-weight: 500;
+  text-align: right; /* push the hint to the right side of the card */
+}
+
+/* Styles the <kbd> elements to look like real keyboard key caps */
+kbd {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 0.7rem;
+  font-family: monospace; /* monospace = all characters same width, like a typewriter */
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* ─────────────────────────────────────────────────────────────
+       BUTTON — the main "Ask Gemini" submit button
+    ───────────────────────────────────────────────────────────── */
+#ask-btn {
+  /* #ask-btn targets the element with id="ask-btn" specifically */
+
+  display: flex; /* flexbox inside the button for icon + label alignment */
+  align-items: center; /* vertically center the icon and text */
+  justify-content: center; /* horizontally center them together */
+  gap: 9px; /* space between the send icon and "Ask Gemini" text */
+
+  width: 100%; /* stretch button to full card width */
+  padding: 15px 24px; /* comfortable clickable height + side padding */
+
+  background: linear-gradient(135deg, var(--g-blue) 0%, #1a73e8 100%);
+  /* 135deg = diagonal gradient (top-left to bottom-right).
+         From our CSS variable blue to a slightly deeper Google blue. */
+
+  color: white;
+  border: none; /* remove default browser button border */
+  border-radius: 14px; /* rounded corners to match the card style */
+
+  font-family: "Google Sans", sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  /* Changes the mouse cursor to a hand/pointer when hovering.
+         Without this, the cursor stays as the default arrow, which feels wrong for a button. */
+
+  letter-spacing: 0.01em;
+
+  box-shadow:
+    0 2px 8px rgba(66, 133, 244, 0.45),
+    /* subtle shadow directly under the button */ 0 8px 24px
+      rgba(66, 133, 244, 0.25),
+    /* wider, softer glow further below */ inset 0 1px 0
+      rgba(255, 255, 255, 0.25); /* bright inner highlight at top edge */
+
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    opacity 0.15s;
+  /* Smoothly animates these properties during hover/active states. */
+
+  position: relative; /* needed so ::after (the shine) can be positioned inside it */
+  overflow: hidden; /* clips the shine so it doesn't stick out beyond the button edges */
+}
+
+/* A glossy "shine" overlay on the top half of the button — gives it a glassy depth */
+#ask-btn::after {
+  content: ""; /* pseudo-element must have content to render */
+  position: absolute; /* positioned inside the button (which is position:relative) */
+  top: 0;
+  left: 0;
+  right: 0; /* spans the full width, pinned to the top */
+  height: 50%; /* only covers the top half of the button */
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.18),
+    transparent
+  );
+  /* Fades from semi-transparent white at the top to nothing at the bottom.
+         This mimics the way light hits a glossy rounded surface. */
+  border-radius: 14px 14px 0 0; /* matches the button's top corners */
+}
+
+/* When the user hovers over the button (and it's not disabled) */
+#ask-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  /* Moves the button 2px UP — creates the illusion it's "lifting". */
+  box-shadow:
+    0 4px 16px rgba(66, 133, 244, 0.55),
+    /* bigger shadow for the "lifted" state */ 0 12px 32px
+      rgba(66, 133, 244, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* When the user actively clicks (holds the mouse button down) */
+#ask-btn:active:not(:disabled) {
+  transform: translateY(0); /* snaps back to original position (pressed in) */
+}
+
+/* When JavaScript sets btn.disabled = true (while waiting for AI response) */
+#ask-btn:disabled {
+  opacity: 0.55; /* dims the button to show it's not interactive */
+  cursor: not-allowed; /* shows a "no" cursor icon when hovering */
+  transform: none; /* disable the lift animation */
+}
+
+/* The CSS class for the spinning loading circle — added by JavaScript */
+.spinner {
+  width: 17px;
+  height: 17px;
+  border: 2.5px solid rgba(255, 255, 255, 0.3); /* faint full circle */
+  border-top-color: white; /* one bright segment creates the spinner look */
+  border-radius: 50%; /* makes the square border into a circle */
+  animation: spin 0.7s linear infinite; /* spin continuously */
+  flex-shrink: 0; /* prevents the spinner from shrinking in a flex container */
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+  /* "to" is shorthand for 100%. Rotates 360° = one full circle.
+         At 0.7s per rotation, it spins about 1.4 times per second — fast but not dizzying. */
+}
+
+/* ─────────────────────────────────────────────────────────────
+       ERROR AREA — red box shown when something goes wrong
+    ───────────────────────────────────────────────────────────── */
+#error-area {
+  display: none; /* HIDDEN by default — JavaScript sets display:"block" to show it */
+
+  background: rgba(
+    234,
+    67,
+    53,
+    0.1
+  ); /* Google Red at 10% opacity — faint red tint */
+  border: 1px solid rgba(234, 67, 53, 0.35); /* Google Red border at 35% opacity */
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-size: 0.88rem;
+  color: #ff8a80; /* a soft red for the error text — readable but not alarming */
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* ─────────────────────────────────────────────────────────────
+       RESPONSE AREA — blue box shown when Gemini replies
+    ───────────────────────────────────────────────────────────── */
+#response-area {
+  display: none; /* HIDDEN by default — JavaScript sets display:"flex" to show it */
+
+  flex-direction: column; /* stack header, divider, and text vertically */
+  gap: 14px; /* space between each of those three sections */
+
+  background: rgba(
+    66,
+    133,
+    244,
+    0.07
+  ); /* Google Blue at 7% — faint blue tint */
+  border: 1px solid rgba(66, 133, 244, 0.22); /* blue border at 22% opacity */
+  border-radius: 16px;
+  padding: 20px;
+
+  animation: slideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* Plays a slide-in animation when the response appears.
+         The spring easing (cubic-bezier) makes it feel lively, not mechanical. */
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px); /* starts 10px below its final position */
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0); /* settles in its natural position */
+  }
+}
+
+/* The row with the colored dots + "GEMINI" label */
+.response-header {
+  display: flex;
+  align-items: center;
+  gap: 10px; /* space between the dots cluster and the label text */
+}
+
+/* The 2×2 grid of Google-colored dots */
+.g-dots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* grid-template-columns: 1fr 1fr → two equal columns.
+         With four children (the dots), this naturally creates a 2×2 grid. */
+  gap: 3px; /* tiny gap between each dot */
+}
+
+/* Each individual dot */
+.g-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%; /* circle */
+}
+
+/* Color each dot in Google's brand colors using nth-child */
+.g-dot:nth-child(1) {
+  background: var(--g-blue);
+} /* top-left    */
+.g-dot:nth-child(2) {
+  background: var(--g-red);
+} /* top-right   */
+.g-dot:nth-child(3) {
+  background: var(--g-green);
+} /* bottom-left */
+.g-dot:nth-child(4) {
+  background: var(--g-yellow);
+} /* bottom-right */
+
+/* The "GEMINI" uppercase label next to the dots */
+.response-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: rgba(66, 133, 244, 0.9); /* Google Blue at 90% opacity */
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* The rainbow gradient line separating the header from the answer text */
+.response-divider {
+  height: 1px; /* just a thin line */
+  background: linear-gradient(
+    90deg,
+    var(--g-blue),
+    var(--g-red),
+    var(--g-yellow),
+    var(--g-green)
+  );
+  /* Left to right: blue → red → yellow → green */
+  border-radius: 1px;
+  opacity: 0.45; /* subtle — doesn't overpower the content */
+}
+
+/* The actual AI-generated answer text */
+#response-text {
+  font-size: 0.97rem;
+  color: rgba(255, 255, 255, 0.85); /* near-white text, slightly soft */
+  line-height: 1.8; /* generous line spacing for long AI responses */
+  white-space: pre-wrap;
+  /* pre-wrap preserves both whitespace AND line breaks from the AI response.
+         Without this, all paragraphs would collapse into one blob of text. */
+  font-weight: 400;
+}
+
+/* ─────────────────────────────────────────────────────────────
+       RESPONSIVE DESIGN — adjustments for small screens (phones)
+       @media queries apply styles ONLY when the condition is true.
+    ───────────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  /* When the screen is 480px wide or LESS (most phones), apply these overrides: */
+
+  .glass-card {
+    padding: 22px 18px; /* reduce padding so content isn't cramped on small screens */
+    border-radius: 20px; /* slightly smaller radius on phone */
+  }
+
+  .hero h1 {
+    font-size: 2rem; /* the clamp() handles this, but this is a safe fallback */
+  }
+}

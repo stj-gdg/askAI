@@ -1,0 +1,359 @@
+<!doctype html>
+<!--
+  DOCTYPE tells the browser: "this is a modern HTML5 page".
+  Without this line, older browsers would render the page in a
+  broken "quirks mode". Always put it at the very top.
+-->
+
+<html lang="en">
+  <!--
+  <html> is the root element — every other element lives inside it.
+  lang="en" tells browsers and screen readers the page is in English.
+  This helps assistive technology and search engines understand your page.
+-->
+
+  <head>
+    <!--
+  <head> is the "settings" section of the page.
+  Nothing inside <head> is visible on screen — it's metadata
+  (information ABOUT the page) and links to external resources.
+-->
+
+    <meta charset="UTF-8" />
+    <!--
+    charset="UTF-8" means the page supports all characters:
+    English letters, accents, emojis, Chinese characters, etc.
+    Without this, special characters could show up as garbage (â€™ instead of ').
+  -->
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+    This makes the page responsive (mobile-friendly).
+    "width=device-width" → use the actual screen width, not a fake desktop width.
+    "initial-scale=1.0"  → don't zoom in or out when the page first loads.
+    Without this, phones would shrink everything to fit a desktop-sized layout.
+  -->
+
+    <title>Ask AI · GDG Workshop</title>
+    <!--
+    <title> sets the text that appears in:
+      - The browser tab at the top
+      - Search engine results (Google, Bing, etc.)
+      - Bookmarks / favorites
+    It is NOT visible anywhere on the actual webpage itself.
+  -->
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Display:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <!--
+    This loads the "Google Sans" font from Google Fonts (a free CDN).
+    rel="stylesheet" → tells the browser this link is a CSS stylesheet.
+    href="..."       → the URL to fetch the font from.
+    After this loads, we can use font-family: 'Google Sans' anywhere in our CSS.
+    Note: This requires an internet connection. If offline, it falls back
+    to the system font defined in style.css.
+  -->
+
+    <link rel="stylesheet" href="style.css" />
+    <!--
+    This connects our separate CSS file to this HTML file.
+    rel="stylesheet" → this link is a stylesheet (styling rules).
+    href="style.css" → look for a file called style.css in the SAME folder.
+    The browser reads this line and immediately fetches and applies style.css.
+    This is why all three files (index.html, style.css, script.js)
+    must live in the SAME folder — they reference each other by filename.
+  --></head>
+
+  <body>
+    <!--
+  <body> contains everything the user actually SEES on screen.
+  Every visible element — text, buttons, images — goes inside <body>.
+-->
+
+    <!-- ═══════════════════════════════════════════════════════
+       BACKGROUND MESH
+       Four colored blobs that sit behind everything else.
+       They're purely decorative — no text, no clicks, just vibes.
+       aria-hidden="true" tells screen readers to skip this element
+       entirely because it adds no meaningful content.
+  ═══════════════════════════════════════════════════════ -->
+    <div class="bg-mesh" aria-hidden="true">
+      <!--
+      <div> is a generic "box" element with no built-in meaning.
+      class="bg-mesh" gives it a name so CSS can target it with .bg-mesh { }
+      Think of classes like sticky-note labels you put on boxes.
+    -->
+
+      <div class="orb orb-1"></div>
+      <!-- Blue orb — top-left corner. Two classes: "orb" for shared styles,
+         "orb-1" for this one's specific size, color, and position. -->
+
+      <div class="orb orb-2"></div>
+      <!-- Red orb — bottom-right corner -->
+
+      <div class="orb orb-3"></div>
+      <!-- Green orb — bottom-left area -->
+
+      <div class="orb orb-4"></div>
+      <!-- Yellow orb — right-center area -->
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+       MAIN WRAPPER
+       This centered column holds everything the user sees:
+       the chip, the hero, and the glass card.
+       It sits on top of the background mesh (z-index: 1 in CSS).
+  ═══════════════════════════════════════════════════════ -->
+    <div class="wrapper">
+      <!-- ── GDG PILL CHIP ──────────────────────────────────
+         The small rounded badge at the top that says "GDG on Campus · AI Workshop".
+         Each letter G, D, G gets its own Google color via CSS.
+    ─────────────────────────────────────────────────────── -->
+      <div class="gdg-chip">
+        <div class="gdg-letters">
+          <!-- Each <span> is an inline element — it sits on the same line
+             as its siblings. We give each letter its Google color in CSS
+             using .gdg-letters span:nth-child(1), :nth-child(2), etc. -->
+          <span>G</span>
+          <!-- Blue  -->
+          <span>D</span>
+          <!-- Red   -->
+          <span>G</span>
+          <!-- Yellow (4th child is a space, so G is 3rd) -->
+          <span>&nbsp;</span>
+          <!-- &nbsp; = a non-breaking space, adds a small gap -->
+        </div>
+
+        <span class="gdg-chip-text">on Campus &nbsp;·&nbsp; AI Workshop</span>
+        <!-- &nbsp; = non-breaking space. The · is a middle dot separator.
+           We wrap it in &nbsp; so the dot doesn't sit right against the words. -->
+      </div>
+      <!-- /gdg-chip -->
+
+      <!-- ── HERO SECTION ────────────────────────────────────
+         The big title area: icon + "Ask Gemini" heading + subtitle.
+         "Hero" is a web design term for the big attention-grabbing
+         section at the top of a page.
+    ─────────────────────────────────────────────────────── -->
+      <div class="hero">
+        <!-- The glowing gem icon above the title -->
+        <div class="hero-gem">
+          <!--
+          SVG = Scalable Vector Graphic.
+          Unlike a regular image (PNG/JPG), SVG is drawn with math,
+          so it looks sharp at ANY size — on a phone or a 4K monitor.
+
+          This SVG draws a hexagon split into colored triangular faces,
+          making it look like a 3D gem (similar to Google's Gemini logo).
+
+          viewBox="0 0 52 52" → the internal drawing coordinate space is 52×52 units.
+          width/height="64"   → it renders at 64×64 px on screen.
+          fill="none"         → no default fill color; each shape sets its own.
+        -->
+          <svg
+            width="64"
+            height="64"
+            viewBox="0 0 52 52"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <!-- The outer hexagon border (very faint white outline) -->
+            <polygon
+              points="26,4 48,18 48,34 26,48 4,34 4,18"
+              fill="rgba(255,255,255,0.06)"
+              stroke="rgba(255,255,255,0.2)"
+              stroke-width="1"
+            />
+            <!--
+            points="x1,y1 x2,y2 ..." → the corners of the shape.
+            fill → the inside color (rgba = red,green,blue,alpha where alpha is opacity 0–1).
+            stroke → the outline/border color.
+            stroke-width → how thick the border line is.
+          -->
+
+            <!-- Top-right face → Google Blue -->
+            <polygon points="26,4 48,18 26,28" fill="#4285F4" opacity="0.95" />
+            <!-- Bottom-right face → Google Red -->
+            <polygon points="48,18 48,34 26,28" fill="#EA4335" opacity="0.9" />
+            <!-- Bottom face → Google Yellow -->
+            <polygon points="48,34 26,48 26,28" fill="#FBBC04" opacity="0.95" />
+            <!-- Bottom-left face → Google Green -->
+            <polygon points="26,48 4,34 26,28" fill="#34A853" opacity="0.9" />
+            <!-- Top-left face → lighter Blue (shadow side) -->
+            <polygon points="4,34 4,18 26,28" fill="#4285F4" opacity="0.5" />
+            <!-- Top face → lighter Red (shadow side) -->
+            <polygon points="4,18 26,4 26,28" fill="#EA4335" opacity="0.5" />
+          </svg>
+        </div>
+        <!-- /hero-gem -->
+
+        <!-- The big page title -->
+        <h1>Ask <span class="gradient-word">AI</span></h1>
+        <!--
+        <h1> = Heading level 1. The most important heading on a page.
+        You should only have ONE <h1> per page (for SEO and accessibility).
+        The word "AI" is wrapped in a <span> so CSS can apply a
+        special rainbow gradient color ONLY to that word, not "Ask".
+      -->
+
+        <!-- Subtitle / description under the title -->
+        <p>
+          Type any question in plain English and get an AI‑powered answer —
+          built live at this workshop.
+        </p>
+        <!--
+        <p> = paragraph. The basic building block for text content.
+        The ‑ is an HTML entity for a non-breaking hyphen.
+      --></div>
+      <!-- /hero -->
+
+      <!-- ── GLASS CARD ────────────────────────────────────────
+         The frosted-glass panel that contains the input form.
+         All the interactive parts live in here.
+    ─────────────────────────────────────────────────────── -->
+      <div class="glass-card">
+        <!-- Small uppercase label above the textarea -->
+        <div class="field-label">Your question</div>
+        <!--
+        We use a <div> instead of <label> here because the label is
+        purely visual — the textarea has its own id="question" which
+        we use in JavaScript to grab its value.
+      -->
+
+        <!-- The multi-line text input where users type their question -->
+        <textarea
+          id="question"
+          placeholder="e.g. Explain how the internet works in simple terms…"
+        ></textarea>
+        <!--
+        <textarea> = a multi-line text input box (unlike <input> which is one line).
+        id="question" → a unique identifier so JavaScript can find this element
+                        with document.getElementById("question").
+        placeholder   → the grey hint text shown when the box is empty.
+                        It disappears the moment the user starts typing.
+        Note: <textarea> needs both an opening AND closing tag (unlike <input />).
+      -->
+
+        <!-- Keyboard shortcut hint in the bottom-right -->
+        <div class="hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> to submit</div>
+        <!--
+        <kbd> = keyboard input element. Semantically marks text as a
+        keyboard key. Browsers give it a monospace font by default,
+        and we style it further in CSS to look like an actual key cap.
+      -->
+
+        <!-- The submit button — clicking it calls askGemini() in script.js -->
+        <button id="ask-btn" onclick="askGemini()">
+          <!--
+          This inline SVG is the paper-plane "send" icon inside the button.
+          position:relative;z-index:1 → keeps the icon visible above the
+          glossy shine overlay we add with CSS ::after (explained in style.css).
+        -->
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            style="position: relative; z-index: 1"
+          >
+            <line x1="22" y1="2" x2="11" y2="13" />
+            <!-- The main diagonal line of the paper plane -->
+            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            <!-- The triangular body of the paper plane -->
+          </svg>
+
+          <span style="position: relative; z-index: 1">Ask AI</span>
+          <!--
+          The button label is wrapped in <span> so it also sits above
+          the CSS shine overlay (z-index:1). Without this, the text
+          would disappear under the ::after pseudo-element shine layer.
+        --></button>
+        <!--
+        id="ask-btn"         → lets JavaScript find and disable this button.
+        onclick="askGemini()" → when clicked, runs the askGemini function
+                               defined in script.js.
+      -->
+
+        <!-- ── ERROR BOX ──────────────────────────────────────
+           Hidden by default (display:none in CSS).
+           JavaScript sets display:"block" if something goes wrong.
+      ─────────────────────────────────────────────────────── -->
+        <div id="error-area"></div>
+        <!--
+        Starts empty — JavaScript fills it with an error message if needed.
+        id="error-area" → how JavaScript finds and updates this element.
+      -->
+
+        <!-- ── RESPONSE BOX ────────────────────────────────────
+           Hidden by default (display:none in CSS).
+           JavaScript reveals it and fills it when Gemini replies.
+      ─────────────────────────────────────────────────────── -->
+        <div id="response-area">
+          <!-- Header row: four colored dots + "GEMINI" label -->
+          <div class="response-header">
+            <!-- 2×2 grid of colored dots mimicking Google's logo -->
+            <div class="g-dots">
+              <div class="g-dot"></div>
+              <!-- Blue  dot (top-left)     -->
+              <div class="g-dot"></div>
+              <!-- Red   dot (top-right)    -->
+              <div class="g-dot"></div>
+              <!-- Green dot (bottom-left)  -->
+              <div class="g-dot"></div>
+              <!-- Yellow dot (bottom-right) -->
+              <!--
+              CSS targets each dot by its position:
+              .g-dot:nth-child(1), :nth-child(2), etc.
+              Each gets its own background color (see style.css).
+            --></div>
+
+            <span class="response-label">Gemini</span>
+            <!-- Small uppercase "GEMINI" label next to the dots -->
+          </div>
+          <!-- /response-header -->
+
+          <!-- Thin rainbow gradient line separating header from answer text -->
+          <div class="response-divider"></div>
+          <!--
+          This div has no text — it's purely a visual separator.
+          Its height:1px and gradient background are set in CSS.
+        -->
+
+          <!-- The actual AI answer text goes here — filled by JavaScript -->
+          <div id="response-text"></div>
+          <!--
+          Starts empty. JavaScript sets responseText.textContent = answer
+          to put the AI's reply inside this div.
+        --></div>
+        <!-- /response-area -->
+      </div>
+      <!-- /glass-card -->
+    </div>
+    <!-- /wrapper -->
+
+    <!--
+    ═══════════════════════════════════════════════════════════
+    SCRIPT TAG — connects our JavaScript file.
+
+    IMPORTANT: This is placed at the BOTTOM of <body>, not in <head>.
+    Why? Because the browser reads HTML top-to-bottom. If we put the
+    <script> in <head>, it would run BEFORE the HTML elements exist,
+    and document.getElementById("question") would return null
+    (the element hasn't been created yet!).
+
+    By placing it here, all HTML elements are fully built before
+    any JavaScript runs, so getElementById always finds what it needs.
+    ═══════════════════════════════════════════════════════════
+  -->
+    <script src="script.js"></script>
+    <!--
+    src="script.js" → load the file called script.js from the SAME folder.
+    The browser fetches it, then executes every line of JavaScript inside.
+  --></body>
+</html>
