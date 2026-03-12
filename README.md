@@ -31,7 +31,7 @@ npm install -g firebase-tools
 # Building The App
 - Open your terminal and clone the repository:
 ```
-git clone https://github.com/stj-gdg/askAI.git
+git clone https://github.com/stj-gdg/askAI_starter_code.git
 ```
 
 - Open the folder in VS Code (or another IDE)
